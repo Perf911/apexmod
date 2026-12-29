@@ -26,7 +26,7 @@ public class RokhlaEntity extends PathAwareEntity {
 
     @Override
     protected void initGoals() {
-        this.goalSelector.addGoal(0, new SwimGoal(this));
+        this.goalSelector.add(0, new SwimGoal(this));
     }
 
     @Override
@@ -34,7 +34,7 @@ public class RokhlaEntity extends PathAwareEntity {
         super.tick();
         if (!this.getWorld().isClient()) {
             PlayerEntity nearest = this.getWorld().getClosestPlayer(this, 10.0);
-            if (nearest != null && this.distanceTo(nearest) > 2.5 && !this.isPassenger()) {
+            if (nearest != null && this.distanceTo(nearest) > 2.5 && !this.hasVehicle()) {
                 this.getNavigation().startMovingTo(nearest, 1.2);
             }
         }
