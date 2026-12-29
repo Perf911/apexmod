@@ -4,7 +4,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.*;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.mob.PathfinderMob;
+import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
@@ -12,15 +12,15 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
-public class KaraEntity extends PathfinderMob {
+public class KaraEntity extends PathAwareEntity {
     public int forkHeight = 0;
 
-    public KaraEntity(EntityType<? extends PathfinderMob> entityType, World world) {
-        super(entityType, world);
+    public KaraEntity(EntityType<? extends KaraEntity> entityType, World world) {
+        super((EntityType<? extends PathAwareEntity>) entityType, world);
     }
 
     public static DefaultAttributeContainer.Builder createKaraAttributes() {
-        return PathfinderMob.createMobAttributes()
+        return PathAwareEntity.createMobAttributes()
                 .add(EntityAttributes.GENERIC_MAX_HEALTH, 100.0)
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3);
     }
