@@ -25,6 +25,7 @@ public class TownBuilder {
     private static void set(ServerWorld w, int x, int y, int z, BlockState s) {
         w.setBlockState(new BlockPos(x, y, z), s, 2);
     }
+
     private static void set(ServerWorld w, int x, int y, int z, net.minecraft.block.Block b) {
         set(w, x, y, z, b.getDefaultState());
     }
@@ -174,7 +175,7 @@ public class TownBuilder {
             set(w, x, 8, 18, Blocks.RED_CONCRETE);
             set(w, x, 9, 18, Blocks.GREEN_CONCRETE);
         }
-        set(w, -31, 4, 18, Blocks.LODESTONE); // условный банкомат/вход
+        set(w, -31, 4, 18, Blocks.LODESTONE); // банкомат/вход
 
         // ---------- СОСЕДНИЕ ДОМА ----------
         buildPanelHouse(w, -65, 30, 14, 10, 18);
@@ -201,7 +202,7 @@ public class TownBuilder {
         }
 
         // ---------- ТЕРРИТОРИЯ СКЛАДА ----------
-        // забор
+        // Забор
         for (int x = -25; x <= 25; x++) {
             for (int y = 4; y <= 5; y++) {
                 set(w, x, y, 1280, (x >= -3 && x <= 3) ? Blocks.AIR : Blocks.IRON_BARS);
@@ -220,10 +221,10 @@ public class TownBuilder {
                 set(w, x, 3, z, Blocks.STONE_BRICKS);
         for (int y = 4; y <= 8; y++) {
             for (int x = -4; x <= 4; x++) {
-                if (y <= 6 && x >= -1 && x <= 1 && z == 1286) continue;
                 set(w, x, y, 1280, (x == -4 || x == 4 || y == 8) ? Blocks.WHITE_CONCRETE : Blocks.AIR);
             }
         }
+
         // Два склада
         buildWarehouse(w, -22, 1295, -4, 1335);
         buildWarehouse(w, 4, 1295, 22, 1335);
