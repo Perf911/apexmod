@@ -4,23 +4,22 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.mob.PathfinderMob;
+import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 
-public class RokhlaEntity extends PathfinderMob {
+public class RokhlaEntity extends PathAwareEntity {
     public boolean hasPallet = false;
 
-    public RokhlaEntity(EntityType<? extends PathfinderMob> entityType, World world) {
-        super(entityType, world);
+    public RokhlaEntity(EntityType<? extends RokhlaEntity> entityType, World world) {
+        super((EntityType<? extends PathAwareEntity>) entityType, world);
     }
 
     public static DefaultAttributeContainer.Builder createRokhlaAttributes() {
-        return PathfinderMob.createMobAttributes()
+        return PathAwareEntity.createMobAttributes()
                 .add(EntityAttributes.GENERIC_MAX_HEALTH, 40.0)
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3);
     }
