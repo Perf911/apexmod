@@ -87,23 +87,30 @@ public class TownMod implements ModInitializer {
     public static final Item PALLET_ITEM = Registry.register(Registries.ITEM, Identifier.of(ID, "pallet"),
             new BlockItem(PALLET_BLOCK, new Item.Settings()));
 
+    // --- СУЩНОСТИ: используем RegistryKey<EntityType<?>> ---
+    private static final RegistryKey<EntityType<?>> NPC_KEY =
+            RegistryKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of(ID, "npc"));
     public static final EntityType<TownNpcEntity> NPC_ENTITY = Registry.register(
-            Registries.ENTITY_TYPE, Identifier.of(ID, "npc"),
+            Registries.ENTITY_TYPE, NPC_KEY,
             EntityType.Builder.create(TownNpcEntity::new, SpawnGroup.CREATURE)
                     .dimensions(0.6f, 1.95f)
-                    .build(RegistryKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of(ID, "npc"))));
+                    .build(NPC_KEY));
 
+    private static final RegistryKey<EntityType<?>> KARA_KEY =
+            RegistryKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of(ID, "kara"));
     public static final EntityType<KaraEntity> KARA_ENTITY = Registry.register(
-            Registries.ENTITY_TYPE, Identifier.of(ID, "kara"),
+            Registries.ENTITY_TYPE, KARA_KEY,
             EntityType.Builder.create(KaraEntity::new, SpawnGroup.MISC)
                     .dimensions(1.5f, 1.4f)
-                    .build(RegistryKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of(ID, "kara"))));
+                    .build(KARA_KEY));
 
+    private static final RegistryKey<EntityType<?>> ROKHLA_KEY =
+            RegistryKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of(ID, "rokhla"));
     public static final EntityType<RokhlaEntity> ROKHLA_ENTITY = Registry.register(
-            Registries.ENTITY_TYPE, Identifier.of(ID, "rokhla"),
+            Registries.ENTITY_TYPE, ROKHLA_KEY,
             EntityType.Builder.create(RokhlaEntity::new, SpawnGroup.MISC)
                     .dimensions(0.8f, 0.6f)
-                    .build(RegistryKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of(ID, "rokhla"))));
+                    .build(ROKHLA_KEY));
 
     private static final Map<UUID, Long> LAST_ATE = new HashMap<>();
     private static final Map<UUID, Integer> LAST_FOOD = new HashMap<>();
@@ -149,7 +156,6 @@ public class TownMod implements ModInitializer {
 
             if (state.getBlock() instanceof BedBlock) return ActionResult.SUCCESS;
 
-            // КПП (маркер в блоке 0,4,1280)
             if (pos.equals(new BlockPos(0, 4, 1280)) && player instanceof ServerPlayerEntity sp) {
                 if (sp.getInventory().contains(new ItemStack(PASS_ITEM))) {
                     sp.teleport((ServerWorld) world, 0.5, 4.0, 1286.5, 180f, 0f);
