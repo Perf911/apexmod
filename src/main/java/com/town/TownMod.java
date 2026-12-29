@@ -32,8 +32,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -87,30 +85,24 @@ public class TownMod implements ModInitializer {
     public static final Item PALLET_ITEM = Registry.register(Registries.ITEM, Identifier.of(ID, "pallet"),
             new BlockItem(PALLET_BLOCK, new Item.Settings()));
 
-    // --- СУЩНОСТИ: используем RegistryKey<EntityType<?>> ---
-    private static final RegistryKey<EntityType<?>> NPC_KEY =
-            RegistryKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of(ID, "npc"));
+    // --- СУЩНОСТИ ---
     public static final EntityType<TownNpcEntity> NPC_ENTITY = Registry.register(
-            Registries.ENTITY_TYPE, NPC_KEY,
+            Registries.ENTITY_TYPE, Identifier.of(ID, "npc"),
             EntityType.Builder.create(TownNpcEntity::new, SpawnGroup.CREATURE)
                     .dimensions(0.6f, 1.95f)
-                    .build(NPC_KEY));
+                    .build("town:npc"));
 
-    private static final RegistryKey<EntityType<?>> KARA_KEY =
-            RegistryKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of(ID, "kara"));
     public static final EntityType<KaraEntity> KARA_ENTITY = Registry.register(
-            Registries.ENTITY_TYPE, KARA_KEY,
+            Registries.ENTITY_TYPE, Identifier.of(ID, "kara"),
             EntityType.Builder.create(KaraEntity::new, SpawnGroup.MISC)
                     .dimensions(1.5f, 1.4f)
-                    .build(KARA_KEY));
+                    .build("town:kara"));
 
-    private static final RegistryKey<EntityType<?>> ROKHLA_KEY =
-            RegistryKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of(ID, "rokhla"));
     public static final EntityType<RokhlaEntity> ROKHLA_ENTITY = Registry.register(
-            Registries.ENTITY_TYPE, ROKHLA_KEY,
+            Registries.ENTITY_TYPE, Identifier.of(ID, "rokhla"),
             EntityType.Builder.create(RokhlaEntity::new, SpawnGroup.MISC)
                     .dimensions(0.8f, 0.6f)
-                    .build(ROKHLA_KEY));
+                    .build("town:rokhla"));
 
     private static final Map<UUID, Long> LAST_ATE = new HashMap<>();
     private static final Map<UUID, Integer> LAST_FOOD = new HashMap<>();
@@ -119,6 +111,8 @@ public class TownMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        LOG.info("Town mod init");
+
         PayloadTypeRegistry.playC2S().register(PhonePayload.ID, PhonePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(TimeSyncPayload.ID, TimeSyncPayload.CODEC);
 
@@ -171,11 +165,13 @@ public class TownMod implements ModInitializer {
                 if (town == null || town != world) return ActionResult.PASS;
 
                 if (pos.equals(TownBuilder.ELEV_DOWN)) {
-                    sp.teleport(town, TownBuilder.ELEV_UP.getX() + 0.5, TownBuilder.ELEV_UP.getY() + 1, TownBuilder.ELEV_UP.getZ() + 0.5, 180f, 0f);
+                    sp.teleport(town, TownBuilder.ELEV_UP.getX() + 0.5, TownBuilder.ELEV_UP.getY() + 1,
+                            TownBuilder.ELEV_UP.getZ() + 0.5, 180f, 0f);
                     return ActionResult.SUCCESS;
                 }
                 if (pos.equals(TownBuilder.ELEV_UP)) {
-                    sp.teleport(town, TownBuilder.ELEV_DOWN.getX() + 0.5, TownBuilder.ELEV_DOWN.getY() + 1, TownBuilder.ELEV_DOWN.getZ() + 0.5, 180f, 0f);
+                    sp.teleport(town, TownBuilder.ELEV_DOWN.getX() + 0.5, TownBuilder.ELEV_DOWN.getY() + 1,
+                            TownBuilder.ELEV_DOWN.getZ() + 0.5, 180f, 0f);
                     return ActionResult.SUCCESS;
                 }
             }
@@ -218,15 +214,15 @@ public class TownMod implements ModInitializer {
         }
 
         Map<String, String[]> phrases = Map.of(
-            "Дима", new String[]{"Я поймал дзен. Кару не отдам.", "Смена — это медитация.", "Крымские маршруты сами себя не соберут."},
-            "Серега", new String[]{"Я главный за смену, но Михалыч главнее.", "Пропуск не потеряй, а то на КПП развернут.", "Работаем, пацаны."},
-            "Мухамед", new String[]{"Позиции на третьем ярусе, бери кару.", "Паллеты сломанные в углу, ищи целую.", "Дошик в 22:00 — святое."},
-            "Арминак", new String[]{"Не заставляй проход паллетами.", "Где рохла? Опять Дима укатил?", "Товар в отделе соков."},
-            "Вова", new String[]{"Кара свободна была, но я занял.", "Смотри не перевернись на вилах.", "Вечером опять задержка."},
-            "Миша", new String[]{"Энергетик есть? Нет? Ну тогда работаем.", "Стеллаж B4 забит.", "Озон откроешь — позови."},
-            "Вероника", new String[]{"Аккуратнее с коробками.", "Маршрут на 100 позиций — это надолго.", "Валик забирай."},
-            "Надя", new String[]{"КПП опять очередь.", "Михалыч злой сегодня.", "Не забудь еду в 22:00."},
-            "Валера", new String[]{"Я эти паллеты уберу и в газель загружу.", "Проходы должны быть свободны.", "Скоро машина уедет."}
+                "Дима", new String[]{"Я поймал дзен. Кару не отдам.", "Смена — это медитация.", "Крымские маршруты сами себя не соберут."},
+                "Серега", new String[]{"Я главный за смену, но Михалыч главнее.", "Пропуск не потеряй, а то на КПП развернут.", "Работаем, пацаны."},
+                "Мухамед", new String[]{"Позиции на третьем ярусе, бери кару.", "Паллеты сломанные в углу, ищи целую.", "Дошик в 22:00 — святое."},
+                "Арминак", new String[]{"Не заставляй проход паллетами.", "Где рохла? Опять Дима укатил?", "Товар в отделе соков."},
+                "Вова", new String[]{"Кара свободна была, но я занял.", "Смотри не перевернись на вилах.", "Вечером опять задержка."},
+                "Миша", new String[]{"Энергетик есть? Нет? Ну тогда работаем.", "Стеллаж B4 забит.", "Озон откроешь — позови."},
+                "Вероника", new String[]{"Аккуратнее с коробками.", "Маршрут на 100 позиций — это надолго.", "Валик забирай."},
+                "Надя", new String[]{"КПП опять очередь.", "Михалыч злой сегодня.", "Не забудь еду в 22:00."},
+                "Валера", new String[]{"Я эти паллеты уберу и в газель загружу.", "Проходы должны быть свободны.", "Скоро машина уедет."}
         );
 
         for (var e : phrases.entrySet()) {
