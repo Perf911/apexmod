@@ -1,5 +1,7 @@
 package com.town;
 
+import com.town.block.PassatBlock;
+import com.town.block.TownBlock;
 import com.town.building.TownBuilder;
 import com.town.command.TownCommand;
 import com.town.item.PhoneItem;
@@ -14,7 +16,6 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -51,24 +52,31 @@ public class TownMod implements ModInitializer {
 
     public static final Block PC_BLOCK = Registry.register(
             Registries.BLOCK, Identifier.of(ID, "pc"),
-            new Block(Blocks.IRON_BLOCK.getSettings().nonOpaque()));
+            new TownBlock(Blocks.IRON_BLOCK.getSettings().nonOpaque()));
     public static final Item PC_ITEM = Registry.register(
             Registries.ITEM, Identifier.of(ID, "pc"),
             new BlockItem(PC_BLOCK, new Item.Settings()));
 
     public static final Block STOVE_BLOCK = Registry.register(
             Registries.BLOCK, Identifier.of(ID, "stove"),
-            new Block(Blocks.IRON_BLOCK.getSettings().nonOpaque()));
+            new TownBlock(Blocks.IRON_BLOCK.getSettings().nonOpaque()));
     public static final Item STOVE_ITEM = Registry.register(
             Registries.ITEM, Identifier.of(ID, "stove"),
             new BlockItem(STOVE_BLOCK, new Item.Settings()));
 
     public static final Block FRIDGE_BLOCK = Registry.register(
             Registries.BLOCK, Identifier.of(ID, "fridge"),
-            new Block(Blocks.IRON_BLOCK.getSettings().nonOpaque()));
+            new TownBlock(Blocks.IRON_BLOCK.getSettings().nonOpaque()));
     public static final Item FRIDGE_ITEM = Registry.register(
             Registries.ITEM, Identifier.of(ID, "fridge"),
             new BlockItem(FRIDGE_BLOCK, new Item.Settings()));
+
+    public static final Block PASSAT_BLOCK = Registry.register(
+            Registries.BLOCK, Identifier.of(ID, "passat"),
+            new PassatBlock(Blocks.IRON_BLOCK.getSettings().nonOpaque()));
+    public static final Item PASSAT_ITEM = Registry.register(
+            Registries.ITEM, Identifier.of(ID, "passat"),
+            new BlockItem(PASSAT_BLOCK, new Item.Settings()));
 
     private static final Map<UUID, Long> LAST_ATE = new HashMap<>();
     private static final Map<UUID, Integer> LAST_FOOD = new HashMap<>();
@@ -96,7 +104,10 @@ public class TownMod implements ModInitializer {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayerEntity p = handler.getPlayer();
             ServerWorld w = server.getWorld(TownTimeState.TOWN_DIM);
-            if (w == null) return;
+            if (w == null) {
+                p.sendMessage(Text.literal("§cИзмерение town:town не загрузилось. Создайте НОВЫЙ мир!"), false);
+                return;
+            }
             TownBuilder.ensureBuilt(w);
 
             if (!p.getCommandTags().contains("town_init")) {

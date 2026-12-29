@@ -13,11 +13,12 @@ public class PhoneScreen extends Screen {
     private Page page = Page.MAIN;
     private String msg = "";
     private final String title;
+    private final boolean isPc;
 
-    public PhoneScreen() { this("Телефон"); }
-    public PhoneScreen(String title) {
+    public PhoneScreen(String title, boolean isPc) {
         super(Text.literal(title));
         this.title = title;
+        this.isPc = isPc;
     }
 
     @Override
@@ -38,11 +39,16 @@ public class PhoneScreen extends Screen {
             addBtn("Ozon", cx + 10, cy, () -> { page = Page.OZON; init(); });
             addBtn("Доставка", cx - 110, cy + 30, () -> { page = Page.DELIVERY; init(); });
             addBtn("Казино", cx + 10, cy + 30, () -> { page = Page.CASINO; init(); });
-            addBtn("GTA 6 (3ч)", cx - 110, cy + 60, () -> {
-                ClientPlayNetworking.send(new PhonePayload("gta6"));
-                close();
-            });
-            addBtn("Закрыть", cx + 10, cy + 60, this::close);
+
+            if (isPc) {
+                addBtn("GTA 6 (3ч)", cx - 110, cy + 60, () -> {
+                    ClientPlayNetworking.send(new PhonePayload("gta6"));
+                    close();
+                });
+                addBtn("Закрыть", cx + 10, cy + 60, this::close);
+            } else {
+                addBtn("Закрыть", cx - 50, cy + 60, this::close);
+            }
         } else if (page == Page.FORGE || page == Page.YOUTUBE) {
             boolean forge = page == Page.FORGE;
             if (!TownModClient.vpnOn) msg = "Нужно включить VPN в главном меню!";

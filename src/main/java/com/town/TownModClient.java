@@ -44,7 +44,7 @@ public class TownModClient implements ClientModInitializer {
         UseItemCallback.EVENT.register((player, world, hand) -> {
             ItemStack stack = player.getStackInHand(hand);
             if (world.isClient() && stack.isOf(TownMod.PHONE)) {
-                MinecraftClient.getInstance().setScreen(new PhoneScreen("Телефон"));
+                MinecraftClient.getInstance().setScreen(new PhoneScreen("Телефон", false));
                 return TypedActionResult.success(stack);
             }
             return TypedActionResult.pass(stack);
@@ -55,7 +55,7 @@ public class TownModClient implements ClientModInitializer {
             var block = world.getBlockState(hit.getBlockPos()).getBlock();
 
             if (block == TownMod.PC_BLOCK) {
-                MinecraftClient.getInstance().setScreen(new PhoneScreen("ПК"));
+                MinecraftClient.getInstance().setScreen(new PhoneScreen("ПК", true));
                 return ActionResult.SUCCESS;
             }
             if (block == TownMod.STOVE_BLOCK) {
