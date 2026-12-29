@@ -9,8 +9,7 @@
         {"block": "minecraft:grass_block", "height": 1}
       ],
       "biome": "minecraft:plains",
-      "lakes": false,
-      "features": false
+      "structure_overrides": []
     }
   }
 }

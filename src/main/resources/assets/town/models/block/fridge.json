@@ -1,0 +1,47 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/white_concrete",
+    "white": "minecraft:block/white_concrete",
+    "gray": "minecraft:block/gray_concrete",
+    "iron": "minecraft:block/iron_block"
+  },
+  "elements": [
+    {
+      "from": [3, 0, 4],
+      "to": [13, 16, 12],
+      "faces": {
+        "north": {"texture": "#white"},
+        "south": {"texture": "#white"},
+        "east": {"texture": "#white"},
+        "west": {"texture": "#white"},
+        "up": {"texture": "#white"},
+        "down": {"texture": "#white"}
+      }
+    },
+    {
+      "from": [3, 10, 12],
+      "to": [13, 11, 12.5],
+      "faces": {
+        "north": {"texture": "#gray"},
+        "south": {"texture": "#gray"},
+        "east": {"texture": "#gray"},
+        "west": {"texture": "#gray"},
+        "up": {"texture": "#gray"},
+        "down": {"texture": "#gray"}
+      }
+    },
+    {
+      "from": [11, 4, 12],
+      "to": [12, 9, 13],
+      "faces": {
+        "north": {"texture": "#iron"},
+        "south": {"texture": "#iron"},
+        "east": {"texture": "#iron"},
+        "west": {"texture": "#iron"},
+        "up": {"texture": "#iron"},
+        "down": {"texture": "#iron"}
+      }
+    }
+  ]
+}
