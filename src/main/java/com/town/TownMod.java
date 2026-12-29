@@ -12,7 +12,7 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.block.LodestoneBlock;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.Item;
@@ -78,9 +78,9 @@ public class TownMod implements ModInitializer {
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
             if (world.isClient()) return ActionResult.PASS;
             BlockPos pos = hit.getBlockPos();
-            var block = world.getBlockState(pos).getBlock();
+            var state = world.getBlockState(pos);
 
-            if (block instanceof LodestoneBlock && player instanceof ServerPlayerEntity sp) {
+            if (state.isOf(Blocks.LODESTONE) && player instanceof ServerPlayerEntity sp) {
                 ServerWorld town = sp.getServer().getWorld(TownTimeState.TOWN_DIM);
                 if (town == null || town != world) return ActionResult.PASS;
 
@@ -120,13 +120,12 @@ public class TownMod implements ModInitializer {
 
             Integer prevFood = LAST_FOOD.put(id, food);
             if (prevFood != null && food > prevFood) {
-                // Игрок что-то съел (foodLevel вырос) — фиксируем приём пищи
                 LAST_ATE.put(id, nowMin);
                 p.sendMessage(Text.literal("§aВы поели."), true);
             }
 
             Long lastAte = LAST_ATE.computeIfAbsent(id, k -> nowMin);
-            if (nowMin - lastAte > 5 * 60) { // 5 игровых часов
+            if (nowMin - lastAte > 5 * 60) {
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 100, 0, false, false, true));
                 long lastWarn = LAST_HUNGER_WARN.getOrDefault(id, -999L);
                 if (nowMin - lastWarn >= 2) {
