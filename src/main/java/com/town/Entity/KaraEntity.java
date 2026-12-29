@@ -27,8 +27,8 @@ public class KaraEntity extends PathAwareEntity {
 
     @Override
     protected void initGoals() {
-        this.goalSelector.addGoal(0, new SwimGoal(this));
-        this.goalSelector.addGoal(1, new WanderAroundFarGoal(this, 1.0));
+        this.goalSelector.add(0, new SwimGoal(this));
+        this.goalSelector.add(1, new WanderAroundFarGoal(this, 1.0));
     }
 
     @Override
