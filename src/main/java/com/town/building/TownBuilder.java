@@ -1,13 +1,18 @@
 package com.town.building;
 
 import com.town.TownMod;
+import com.town.entity.KaraEntity;
+import com.town.entity.RokhlaEntity;
+import com.town.entity.TownNpcEntity;
 import net.minecraft.block.BedBlock;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.enums.BedPart;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
@@ -15,84 +20,55 @@ public class TownBuilder {
     public static final BlockPos APT_FLOOR = new BlockPos(0, 14, 0);
     public static final BlockPos ELEV_UP = new BlockPos(6, 14, 10);
     public static final BlockPos ELEV_DOWN = new BlockPos(6, 3, 14);
-    private static final BlockPos MARKER = new BlockPos(0, 250, 0);
+    private static final BlockPos MARKER = new BlockPos(0, 250, 2);
 
     public static void ensureBuilt(ServerWorld w) {
-        if (w.getBlockState(MARKER).isOf(Blocks.DIAMOND_BLOCK)) return;
+        if (w.getBlockState(MARKER).isOf(Blocks.EMERALD_BLOCK)) return;
         build(w);
     }
 
     private static void set(ServerWorld w, int x, int y, int z, BlockState s) {
         w.setBlockState(new BlockPos(x, y, z), s, 2);
     }
-
-    private static void set(ServerWorld w, int x, int y, int z, net.minecraft.block.Block b) {
+    private static void set(ServerWorld w, int x, int y, int z, Block b) {
         set(w, x, y, z, b.getDefaultState());
     }
 
     public static void build(ServerWorld w) {
-        // ---------- КВАРТИРА И ДОМ ----------
+        // --- Квартира и дом (оставляем как было) ---
         for (int x = -2; x <= 15; x++)
             for (int y = 4; y <= 22; y++)
                 for (int z = -2; z <= 17; z++)
                     set(w, x, y, z, Blocks.AIR);
 
-        // Внешний корпус 5-этажки y=4..19
         for (int y = 4; y <= 19; y++) {
             for (int x = -1; x <= 14; x++) {
                 for (int z = -1; z <= 12; z++) {
-                    boolean border = x == -1 || x == 14 || z == -1 || z == 12;
-                    if (border) set(w, x, y, z, Blocks.LIGHT_GRAY_CONCRETE);
+                    if (x == -1 || x == 14 || z == -1 || z == 12)
+                        set(w, x, y, z, Blocks.LIGHT_GRAY_CONCRETE);
                 }
             }
-            if (y == 4 || y == 7 || y == 10 || y == 13) {
+            if (y == 4 || y == 7 || y == 10 || y == 13)
                 for (int x = 0; x <= 13; x++)
                     for (int z = 0; z <= 11; z++)
                         set(w, x, y, z, Blocks.STONE);
-            }
         }
-        // Окна фасада
-        for (int y = 5; y <= 18; y++) {
-            if (y == 8 || y == 11 || y == 14) continue;
-            for (int x = 2; x <= 11; x += 3) {
-                set(w, x, y, -1, Blocks.GLASS);
-                set(w, x, y, 12, Blocks.GLASS);
-            }
-        }
-        // Крыша
         for (int x = -1; x <= 14; x++)
             for (int z = -1; z <= 12; z++)
                 set(w, x, 20, z, Blocks.STONE_BRICKS);
 
-        // Подъезд (снаружи юга: z=12..16, x=4..8)
+        // Подъезд + лифт внизу
         for (int x = 4; x <= 8; x++)
             for (int z = 12; z <= 16; z++)
                 set(w, x, 3, z, Blocks.STONE_BRICKS);
-        for (int y = 4; y <= 7; y++) {
-            for (int x = 4; x <= 8; x++) {
-                set(w, x, y, 16, (x == 6 && y <= 6) ? Blocks.AIR : Blocks.WHITE_CONCRETE);
-                set(w, x, y, 12, (x == 6 && y <= 6) ? Blocks.AIR : Blocks.WHITE_CONCRETE);
-            }
-            for (int z = 12; z <= 16; z++) {
-                set(w, 4, y, z, Blocks.WHITE_CONCRETE);
-                set(w, 8, y, z, Blocks.WHITE_CONCRETE);
-            }
-        }
-        for (int x = 4; x <= 8; x++)
-            for (int z = 12; z <= 16; z++)
-                set(w, x, 8, z, Blocks.STONE_BRICKS);
-        // Лифт внизу (в полу подъезда)
         set(w, ELEV_DOWN.getX(), ELEV_DOWN.getY(), ELEV_DOWN.getZ(), Blocks.LODESTONE);
 
-        // Пол квартиры y=14
+        // Квартира (пол, потолок, стены)
         for (int x = 0; x <= 13; x++)
-            for (int z = 0; z <= 11; z++)
+            for (int z = 0; z <= 11; z++) {
                 set(w, x, 14, z, Blocks.OAK_PLANKS);
-        // Потолок y=18
-        for (int x = 0; x <= 13; x++)
-            for (int z = 0; z <= 11; z++)
                 set(w, x, 18, z, Blocks.WHITE_CONCRETE);
-        // Стены квартиры y=15..17
+            }
         for (int y = 15; y <= 17; y++) {
             for (int x = 0; x <= 13; x++) {
                 set(w, x, y, 0, Blocks.WHITE_CONCRETE);
@@ -103,86 +79,42 @@ public class TownBuilder {
                 set(w, 13, y, z, Blocks.WHITE_CONCRETE);
             }
         }
-        // Перегородки
-        for (int y = 15; y <= 17; y++) {
-            for (int x = 1; x <= 12; x++) {
-                if (x == 3 || x == 10) continue;
-                set(w, x, y, 6, Blocks.WHITE_CONCRETE);
-            }
-            for (int z = 1; z <= 5; z++) {
-                if (z == 3) continue;
-                set(w, 7, y, z, Blocks.WHITE_CONCRETE);
-            }
-            for (int z = 7; z <= 10; z++) {
-                if (z == 8) continue;
-                set(w, 7, y, z, Blocks.WHITE_CONCRETE);
-            }
-        }
-        // Кровати, ПК, кухня, санузел, лифт наверху
         placeBed(w, new BlockPos(2, 15, 2), Direction.SOUTH);
         placeBed(w, new BlockPos(11, 15, 2), Direction.SOUTH);
         set(w, 4, 15, 1, TownMod.PC_BLOCK);
         set(w, 9, 15, 1, TownMod.PC_BLOCK);
         set(w, 1, 15, 9, TownMod.FRIDGE_BLOCK);
         set(w, 2, 15, 9, TownMod.STOVE_BLOCK);
-        set(w, 4, 15, 9, Blocks.OAK_SLAB);
-        set(w, 12, 15, 9, Blocks.QUARTZ_BLOCK);
-        set(w, 11, 15, 10, Blocks.LIGHT_BLUE_CONCRETE);
-        set(w, 12, 15, 8, Blocks.IRON_BLOCK);
         set(w, ELEV_UP.getX(), ELEV_UP.getY(), ELEV_UP.getZ(), Blocks.LODESTONE);
-        // Свет в квартире
         for (int x = 3; x <= 11; x += 4)
             for (int z = 3; z <= 9; z += 3)
                 set(w, x, 17, z, Blocks.SEA_LANTERN);
 
-        // ---------- ПАРКОВКА И ПАССАТ ----------
+        // Парковка и Пассат
         for (int x = -20; x <= -5; x++)
             for (int z = 2; z <= 20; z++)
                 set(w, x, 3, z, Blocks.GRAY_CONCRETE);
-        // Разметка
-        for (int z = 4; z <= 18; z += 4)
-            for (int x = -19; x <= -6; x++)
-                set(w, x, 3, z, Blocks.WHITE_CONCRETE);
-        // Пассат Б6
         set(w, -10, 4, 8, TownMod.PASSAT_BLOCK);
-        // Фонари парковки
-        for (int z = 4; z <= 16; z += 6) {
-            set(w, -21, 4, z, Blocks.OAK_FENCE);
-            set(w, -21, 5, z, Blocks.OAK_FENCE);
-            set(w, -21, 6, z, Blocks.SEA_LANTERN);
-        }
 
-        // ---------- ПЯТЁРОЧКА ----------
+        // Пятёрочка (коробка)
         for (int x = -38; x <= -24; x++)
             for (int z = 4; z <= 18; z++)
                 set(w, x, 3, z, Blocks.LIGHT_GRAY_CONCRETE);
-        for (int y = 4; y <= 9; y++) {
-            for (int x = -38; x <= -24; x++) {
-                for (int z = 4; z <= 18; z++) {
-                    boolean border = x == -38 || x == -24 || z == 4 || z == 18;
-                    if (border) {
-                        if (y <= 6 && z == 18 && x >= -32 && x <= -30) set(w, x, y, z, Blocks.AIR);
-                        else set(w, x, y, z, Blocks.WHITE_CONCRETE);
-                    }
-                }
-            }
-        }
+        for (int y = 4; y <= 9; y++)
+            for (int x = -38; x <= -24; x++)
+                for (int z = 4; z <= 18; z++)
+                    if (x == -38 || x == -24 || z == 4 || z == 18)
+                        set(w, x, y, z, Blocks.WHITE_CONCRETE);
         for (int x = -38; x <= -24; x++)
             for (int z = 4; z <= 18; z++)
                 set(w, x, 10, z, Blocks.GREEN_CONCRETE);
-        // Вывеска-полоса
-        for (int x = -36; x <= -26; x++) {
-            set(w, x, 8, 18, Blocks.RED_CONCRETE);
-            set(w, x, 9, 18, Blocks.GREEN_CONCRETE);
-        }
-        set(w, -31, 4, 18, Blocks.LODESTONE); // банкомат/вход
 
-        // ---------- СОСЕДНИЕ ДОМА ----------
+        // Соседние дома
         buildPanelHouse(w, -65, 30, 14, 10, 18);
         buildPanelHouse(w, 25, 30, 14, 10, 18);
         buildPanelHouse(w, -65, 60, 14, 10, 18);
 
-        // ---------- ДОРОГА ДО СКЛАДА (1250 блоков) ----------
+        // Дорога 1250 блоков
         for (int z = 20; z <= 1270; z++) {
             for (int x = -5; x <= 5; x++) {
                 if (x >= -4 && x <= 4) {
@@ -201,61 +133,97 @@ public class TownBuilder {
             }
         }
 
-        // ---------- ТЕРРИТОРИЯ СКЛАДА ----------
+        // --- ТЕРРИТОРИЯ СКЛАДА (БОЛЬШАЯ, СВЕТЛАЯ) ---
+        // Пол территории
+        for (int x = -45; x <= 45; x++)
+            for (int z = 1280; z <= 1410; z++)
+                set(w, x, 3, z, Blocks.STONE);
+
         // Забор
-        for (int x = -25; x <= 25; x++) {
-            for (int y = 4; y <= 5; y++) {
-                set(w, x, y, 1280, (x >= -3 && x <= 3) ? Blocks.AIR : Blocks.IRON_BARS);
-                set(w, x, y, 1370, Blocks.IRON_BARS);
+        for (int x = -45; x <= 45; x++) {
+            for (int y = 4; y <= 6; y++) {
+                set(w, x, y, 1280, (x >= -2 && x <= 2) ? Blocks.AIR : Blocks.IRON_BARS);
+                set(w, x, y, 1410, Blocks.IRON_BARS);
             }
         }
-        for (int z = 1280; z <= 1370; z++) {
-            for (int y = 4; y <= 5; y++) {
-                set(w, -25, y, z, Blocks.IRON_BARS);
-                set(w, 25, y, z, Blocks.IRON_BARS);
+        for (int z = 1280; z <= 1410; z++) {
+            for (int y = 4; y <= 6; y++) {
+                set(w, -45, y, z, Blocks.IRON_BARS);
+                set(w, 45, y, z, Blocks.IRON_BARS);
             }
         }
+
         // КПП
-        for (int x = -4; x <= 4; x++)
-            for (int z = 1280; z <= 1286; z++)
+        for (int x = -3; x <= 3; x++)
+            for (int z = 1280; z <= 1285; z++)
                 set(w, x, 3, z, Blocks.STONE_BRICKS);
         for (int y = 4; y <= 8; y++) {
-            for (int x = -4; x <= 4; x++) {
-                set(w, x, y, 1280, (x == -4 || x == 4 || y == 8) ? Blocks.WHITE_CONCRETE : Blocks.AIR);
+            for (int x = -3; x <= 3; x++) {
+                if (y <= 6 && x == 0) continue;
+                set(w, x, y, 1281, (x == -3 || x == 3 || y == 8) ? Blocks.WHITE_CONCRETE : Blocks.AIR);
             }
         }
+        set(w, 0, 4, 1280, Blocks.LODESTONE); // маркер прохода КПП
+        set(w, 0, 5, 1280, Blocks.LODESTONE);
 
-        // Два склада
-        buildWarehouse(w, -22, 1295, -4, 1335);
-        buildWarehouse(w, 4, 1295, 22, 1335);
+        // Два больших склада (размер ~50x70 и высота 16)
+        buildBigWarehouse(w, -44, 1295, -5, 1395, true);
+        buildBigWarehouse(w, 5, 1295, 44, 1395, false);
+
         // Коридор между складами
-        for (int x = -3; x <= 3; x++)
-            for (int z = 1290; z <= 1340; z++)
+        for (int x = -4; x <= 4; x++)
+            for (int z = 1290; z <= 1400; z++) {
                 set(w, x, 3, z, Blocks.GRAY_CONCRETE);
+                if (z % 12 == 0) set(w, x, 18, z, Blocks.SEA_LANTERN);
+            }
 
-        // Маркер
-        set(w, MARKER.getX(), MARKER.getY(), MARKER.getZ(), Blocks.DIAMOND_BLOCK);
-    }
-
-    private static void buildPanelHouse(ServerWorld w, int x0, int z0, int wd, int dp, int h) {
-        for (int y = 4; y <= 4 + h; y++) {
-            for (int x = x0; x < x0 + wd; x++) {
-                for (int z = z0; z < z0 + dp; z++) {
-                    boolean border = x == x0 || x == x0 + wd - 1 || z == z0 || z == z0 + dp - 1;
+        // Будка Михалыча внутри левого склада
+        for (int y = 4; y <= 9; y++) {
+            for (int x = -40; x <= -32; x++) {
+                for (int z = 1300; z <= 1308; z++) {
+                    boolean border = x == -40 || x == -32 || z == 1300 || z == 1308;
                     if (border) {
-                        boolean window = y % 3 == 1 && ((x - x0) % 3 == 1 || (z - z0) % 3 == 1) && y > 5;
-                        set(w, x, y, z, window ? Blocks.GLASS : Blocks.LIGHT_GRAY_CONCRETE);
+                        if (y <= 6 && z == 1308 && x >= -37 && x <= -35) set(w, x, y, z, Blocks.AIR);
+                        else set(w, x, y, z, Blocks.OAK_PLANKS);
                     }
                 }
             }
         }
-        for (int x = x0; x < x0 + wd; x++)
-            for (int z = z0; z < z0 + dp; z++)
-                set(w, x, 5 + h, z, Blocks.STONE_BRICKS);
+        set(w, -36, 9, 1304, Blocks.SEA_LANTERN);
+
+        // --- СПАВН NPC, КАР, РОХЛ и ПАЛЛЕТ ---
+        spawnNpc(w, -4, 4, 1283, "Серега");
+        spawnNpc(w, -37, 4, 1305, "Михалыч");
+
+        // Дима за рулём своей кары
+        KaraEntity dimaKara = spawnKara(w, 10, 4, 1320, "Кара Димы");
+        spawnNpcInside(dimaKara, w, "Дима");
+
+        // Инвалидка (короткие вилы, тяжелое не берет — обозначим именем) и свободная кара
+        spawnKara(w, 0, 4, 1335, "Инвалидка");
+        spawnKara(w, 15, 4, 1345, "Кара №3");
+
+        // Рохлы и паллеты на складе
+        spawnRokhla(w, -10, 4, 1310);
+        spawnRokhla(w, 10, 4, 1310);
+        for (int i = 0; i < 15; i++) {
+            set(w, -20 + i * 2, 4, 1320 + (i % 3) * 4, TownMod.PALLET_BLOCK);
+        }
+
+        // Сборщики
+        spawnNpc(w, -15, 4, 1330, "Мухамед");
+        spawnNpc(w, -25, 4, 1340, "Арминак");
+        spawnNpc(w, -20, 4, 1360, "Вова");
+        spawnNpc(w, 20, 4, 1330, "Миша");
+        spawnNpc(w, 25, 4, 1340, "Вероника");
+        spawnNpc(w, 30, 4, 1360, "Надя");
+        spawnNpc(w, 5, 4, 1380, "Валера");
+
+        set(w, MARKER.getX(), MARKER.getY(), MARKER.getZ(), Blocks.EMERALD_BLOCK);
     }
 
-    private static void buildWarehouse(ServerWorld w, int x0, int z0, int x1, int z1) {
-        for (int y = 4; y <= 12; y++) {
+    private static void buildBigWarehouse(ServerWorld w, int x0, int z0, int x1, int z1, boolean shelves) {
+        for (int y = 4; y <= 20; y++) {
             for (int x = x0; x <= x1; x++) {
                 for (int z = z0; z <= z1; z++) {
                     boolean border = x == x0 || x == x1 || z == z0 || z == z1;
@@ -268,7 +236,36 @@ public class TownBuilder {
         }
         for (int x = x0; x <= x1; x++)
             for (int z = z0; z <= z1; z++)
-                set(w, x, 13, z, Blocks.STONE_BRICKS);
+                set(w, x, 21, z, Blocks.STONE_BRICKS);
+
+        // Освещение по потолку каждые 8 блоков
+        for (int x = x0 + 4; x < x1; x += 8)
+            for (int z = z0 + 4; z < z1; z += 8)
+                set(w, x, 20, z, Blocks.SEA_LANTERN);
+
+        if (shelves) {
+            // Стеллажи с товаром и узкими проходами
+            for (int z = z0 + 10; z <= z1 - 10; z += 10) {
+                for (int x = x0 + 8; x <= x1 - 8; x++) {
+                    if (x == x0 + 18 || x == x0 + 28) continue;
+                    for (int y = 4; y <= 16; y += 4) {
+                        set(w, x, y, z, Blocks.OAK_PLANKS);
+                        if (x % 3 == 0) {
+                            set(w, x, y + 1, z, Blocks.BARREL);
+                            if (y + 2 <= 18) set(w, x, y + 2, z, Blocks.CHEST);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static void buildPanelHouse(ServerWorld w, int x0, int z0, int wd, int dp, int h) {
+        for (int y = 4; y <= 4 + h; y++)
+            for (int x = x0; x < x0 + wd; x++)
+                for (int z = z0; z < z0 + dp; z++)
+                    if (x == x0 || x == x0 + wd - 1 || z == z0 || z == z0 + dp - 1)
+                        set(w, x, y, z, Blocks.LIGHT_GRAY_CONCRETE);
     }
 
     private static void placeBed(ServerWorld w, BlockPos headPos, Direction facing) {
@@ -276,11 +273,52 @@ public class TownBuilder {
         set(w, headPos.getX(), headPos.getY(), headPos.getZ(), Blocks.AIR);
         set(w, footPos.getX(), footPos.getY(), footPos.getZ(), Blocks.AIR);
         set(w, headPos.getX(), headPos.getY(), headPos.getZ(), Blocks.WHITE_BED.getDefaultState()
-                .with(HorizontalFacingBlock.FACING, facing)
-                .with(BedBlock.PART, BedPart.HEAD));
+                .with(HorizontalFacingBlock.FACING, facing).with(BedBlock.PART, BedPart.HEAD));
         set(w, footPos.getX(), footPos.getY(), footPos.getZ(), Blocks.WHITE_BED.getDefaultState()
-                .with(HorizontalFacingBlock.FACING, facing)
-                .with(BedBlock.PART, BedPart.FOOT));
+                .with(HorizontalFacingBlock.FACING, facing).with(BedBlock.PART, BedPart.FOOT));
+    }
+
+    private static void spawnNpc(ServerWorld w, double x, double y, double z, String name) {
+        TownNpcEntity npc = TownMod.NPC_ENTITY.create(w);
+        if (npc != null) {
+            npc.refreshPositionAndAngles(x, y, z, 180f, 0f);
+            npc.setCustomName(Text.literal(name));
+            npc.setCustomNameVisible(true);
+            npc.setInvulnerable(true);
+            npc.setPersistent();
+            w.spawnEntity(npc);
+        }
+    }
+
+    private static void spawnNpcInside(KaraEntity kara, ServerWorld w, String name) {
+        TownNpcEntity npc = TownMod.NPC_ENTITY.create(w);
+        if (npc != null) {
+            npc.setCustomName(Text.literal(name));
+            npc.setCustomNameVisible(true);
+            npc.setInvulnerable(true);
+            npc.startRiding(kara, true);
+        }
+    }
+
+    private static KaraEntity spawnKara(ServerWorld w, double x, double y, double z, String name) {
+        KaraEntity kara = TownMod.KARA_ENTITY.create(w);
+        if (kara != null) {
+            kara.refreshPositionAndAngles(x, y, z, 180f, 0f);
+            kara.setCustomName(Text.literal(name));
+            kara.setCustomNameVisible(true);
+            kara.setPersistent();
+            w.spawnEntity(kara);
+        }
+        return kara;
+    }
+
+    private static void spawnRokhla(ServerWorld w, double x, double y, double z) {
+        RokhlaEntity r = TownMod.ROKHLA_ENTITY.create(w);
+        if (r != null) {
+            r.refreshPositionAndAngles(x, y, z, 0f, 0f);
+            r.setPersistent();
+            w.spawnEntity(r);
+        }
     }
 
     public static void teleportToApartment(ServerPlayerEntity p, ServerWorld w) {

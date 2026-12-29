@@ -1,7 +1,12 @@
 {
   "item.town.phone": "Телефон",
+  "item.town.key": "Ключи от квартиры",
+  "item.town.pass": "Пропуск на склад",
+  "item.town.route": "Маршрут",
+  "item.town.pallet": "Паллета",
   "block.town.pc": "ПК",
   "block.town.stove": "Плита",
   "block.town.fridge": "Холодильник",
-  "block.town.passat": "Пассат Б6"
+  "block.town.passat": "Пассат Б6",
+  "block.town.pallet": "Паллета"
 }

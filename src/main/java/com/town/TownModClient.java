@@ -1,5 +1,7 @@
 package com.town;
 
+import com.town.client.render.KaraRenderer;
+import com.town.client.render.RokhlaRenderer;
 import com.town.client.screen.FridgeScreen;
 import com.town.client.screen.PhoneScreen;
 import com.town.client.screen.SleepScreen;
@@ -7,11 +9,15 @@ import com.town.client.screen.StoveScreen;
 import com.town.net.TimeSyncPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.block.BedBlock;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.entity.EntityRenderer;
+import net.minecraft.client.render.entity.VillagerEntityRenderer;
+import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
@@ -25,13 +31,17 @@ public class TownModClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        ClientPlayNetworking.registerGlobalReceiver(TimeSyncPayload.ID, (payload, ctx) -> {
-            ctx.client().execute(() -> {
-                hudTime = payload.timeText();
-                hudDayName = payload.dayName();
-                hudBalance = payload.balance();
-            });
-        });
+        EntityRendererRegistry.register(TownMod.NPC_ENTITY,
+                ctx -> (EntityRenderer<com.town.entity.TownNpcEntity>) (Object) new VillagerEntityRenderer(ctx));
+        EntityRendererRegistry.register(TownMod.KARA_ENTITY, KaraRenderer::new);
+        EntityRendererRegistry.register(TownMod.ROKHLA_ENTITY, RokhlaRenderer::new);
+
+        ClientPlayNetworking.registerGlobalReceiver(TimeSyncPayload.ID, (payload, ctx) ->
+                ctx.client().execute(() -> {
+                    hudTime = payload.timeText();
+                    hudDayName = payload.dayName();
+                    hudBalance = payload.balance();
+                }));
 
         HudRenderCallback.EVENT.register((ctx, tickCounter) -> {
             var mc = MinecraftClient.getInstance();
@@ -53,7 +63,6 @@ public class TownModClient implements ClientModInitializer {
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
             if (!world.isClient()) return ActionResult.PASS;
             var block = world.getBlockState(hit.getBlockPos()).getBlock();
-
             if (block == TownMod.PC_BLOCK) {
                 MinecraftClient.getInstance().setScreen(new PhoneScreen("ПК", true));
                 return ActionResult.SUCCESS;
